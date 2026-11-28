@@ -20,10 +20,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Rust
-        run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
       - run: cargo build --release --locked
       - name: Archive the release binary with its executable mode
         run: tar -czf benchmark-binary.tar.gz -C target/release hopwhy
