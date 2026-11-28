@@ -12,14 +12,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build release benchmark binary
+  library:
+    name: Build release benchmark library
     runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: library-cache
+        with:
+          key: benchmark-release-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          path: |
+            ~/.cargo/registry
+            target/release
+      - if: steps.library-cache.outputs.cache-hit != 'true'
+        run: cargo build --release --locked --lib
+
+  build:
+    name: Build release benchmark binary
+    needs: library
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: benchmark-release-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          path: |
+            ~/.cargo/registry
+            target/release
+          fail-on-cache-miss: true
       - run: cargo build --release --locked
       - name: Archive the release binary with its executable mode
         run: tar -czf benchmark-binary.tar.gz -C target/release hopwhy
