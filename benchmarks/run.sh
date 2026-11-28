@@ -5,7 +5,7 @@ export LC_ALL=C
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 result_path="${1:-${root_dir}/benchmark-results.json}"
-binary="${root_dir}/target/release/hopwhy"
+binary="${BENCHMARK_BINARY:-${root_dir}/target/release/hopwhy}"
 fixture_server="${root_dir}/benchmarks/http_fixture.py"
 golden_report="${root_dir}/tests/fixtures/contracts/v0.1/dns-failure.report.json"
 
@@ -36,7 +36,10 @@ fixture_metadata="${temp_dir}/fixture.json"
 server_log="${temp_dir}/fixture.log"
 
 cd "${root_dir}"
-cargo build --release --locked
+if [[ -z "${BENCHMARK_BINARY:-}" ]]; then
+  cargo build --release --locked
+fi
+test -x "${binary}"
 
 python3 "${fixture_server}" \
   --port-file "${fixture_metadata}" \
