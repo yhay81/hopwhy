@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   dependencies:
-    name: Build release TLS dependencies
+    name: Build shared release dependencies
     runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
@@ -22,11 +22,11 @@ jobs:
           persist-credentials: false
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          key: benchmark-rustls-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml') }}
+          key: benchmark-dependencies-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml') }}
           path: |
             ~/.cargo/registry
             target/release
-      - run: cargo build --release --locked --package rustls --lib
+      - run: cargo build --release --locked --package rustls --package clap --package serde --lib
 
   library:
     name: Build release benchmark library
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: benchmark-release-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: benchmark-rustls-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml') }}
+          restore-keys: benchmark-dependencies-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml') }}
           path: |
             ~/.cargo/registry
             target/release
