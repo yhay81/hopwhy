@@ -51,6 +51,6 @@ Pull requests are checked with GitHub Dependency Review and fail when they
 introduce a dependency with a known moderate-or-higher-severity vulnerability.
 A weekly OpenSSF Scorecard analysis publishes authenticated results and uploads
 SARIF findings to GitHub code scanning. CodeQL default setup analyzes Rust and
-workflow sources with extended security queries. ClusterFuzzLite runs URL
-policy and offline report verification on every code-changing pull request and
-in a longer weekly AddressSanitizer batch; see [FUZZING.md](FUZZING.md).
+workflow sources with extended security queries. Maintainers can fuzz URL policy
+and offline report verification with AddressSanitizer on demand. See
+[FUZZING.md](FUZZING.md) for the local and GitHub Actions workflows.
